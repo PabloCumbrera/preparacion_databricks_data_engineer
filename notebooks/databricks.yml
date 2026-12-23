@@ -1,16 +1,21 @@
-
+# Declarative Automation Bundles — ejemplo formativo de Lakeflow Jobs y pipelines.
+# Las rutas son relativas a este databricks.yml. Adapta host y root_path
+# a tu workspace e identidad antes de validar o desplegar. Mantén el schedule pausado.
 bundle:
   name: ecomotive_project
 
 resources:
   pipelines:
+    # Identificador lógico histórico; no se renombra para evitar desvincular un despliegue existente.
     ecomotive_pipeline_dlt:
       name: "[${bundle.target}] Ecomotive Pipeline"
       libraries:
         - notebook:
-            path: ./src/Module_3_01_LSDP_Pipeline_Ecomotive.ipynb
+            path: ./Module_3_01_LSDP_Pipeline_Ecomotive.ipynb
       catalog: "ecomotive"
-      target: "ecomotive_${bundle.target}"
+      # Esquema de publicación por defecto (en lugar del campo legacy target).
+      # En un pipeline existente, verifica el modo de publicación antes de redeplegar.
+      schema: "ecomotive_${bundle.target}"
       serverless: true
       configuration:
         bundle.sourcePath: /Volumes/ecomotive/landing/ecomotive_vol
@@ -31,10 +36,10 @@ resources:
       # Opción 2: File Arrival
       # trigger:
       #   file_arrival:
-      #     url: /Volumes/ecomotive/landing/inbox_drivers
+      #     url: /Volumes/ecomotive/landing/ecomotive_vol/inbox_drivers
 
       tasks:
-        # --- TAREA 1: EL PIPELINE LSDP ---
+        # --- TAREA 1: REFRESH DEL PIPELINE LAKEFLOW ---
         - task_key: refresh_pipeline
           pipeline_task:
             pipeline_id: ${resources.pipelines.ecomotive_pipeline_dlt.id}
@@ -42,12 +47,12 @@ resources:
 
         # --- TAREA 2: NOTIFICACIÓN ---
         - task_key: send_notification
-          # --- B. DEPENDENCIAS ---
+          # --- B. DEPENDENCIAS DE LAKEFLOW JOBS ---
           depends_on:
             - task_key: refresh_pipeline # <--- ESTO CREA LA FLECHA DEL GRAFO
           
           notebook_task:
-            notebook_path: ./src/task_notification.ipynb
+            notebook_path: ./task_notification.ipynb
             base_parameters:
               status: "SUCCESS"
 
