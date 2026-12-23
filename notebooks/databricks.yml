@@ -8,7 +8,7 @@ resources:
       name: "[${bundle.target}] Ecomotive Pipeline"
       libraries:
         - notebook:
-            path: ./src/Module_3_01_DLT_Pipeline_Ecomotive.ipynb
+            path: ./src/Module_3_01_LSDP_Pipeline_Ecomotive.ipynb
       catalog: "ecomotive"
       target: "ecomotive_${bundle.target}"
       serverless: true
@@ -34,7 +34,7 @@ resources:
       #     url: /Volumes/ecomotive/landing/inbox_drivers
 
       tasks:
-        # --- TAREA 1: EL PIPELINE DLT ---
+        # --- TAREA 1: EL PIPELINE LSDP ---
         - task_key: refresh_pipeline
           pipeline_task:
             pipeline_id: ${resources.pipelines.ecomotive_pipeline_dlt.id}
